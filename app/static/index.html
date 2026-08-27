@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DocuRAG — Document Question Answering System</title>
+    <meta name="description" content="Production-style Basic RAG application that lets users ask questions about their documents with grounded answers and source citations.">
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="background-glow"></div>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="logo-container">
+                <svg class="logo-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/>
+                    <polyline points="14 2 14 8 20 8"/>
+                    <line x1="16" y1="13" x2="8" y2="13"/>
+                    <line x1="16" y1="17" x2="8" y2="17"/>
+                    <line x1="10" y1="9" x2="8" y2="9"/>
+                </svg>
+                <div>
+                    <h1 class="app-title">DocuRAG</h1>
+                    <p class="app-subtitle">Document Question Answering & Grounded Citation System</p>
+                </div>
+            </div>
+            <div class="header-badge">Basic RAG Engine</div>
+        </header>
+
+        <!-- Main Grid Layout -->
+        <main class="main-content">
+            <!-- Left Column: Upload & Knowledge Base -->
+            <section class="card upload-card">
+                <h2 class="section-title">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                    Knowledge Base Ingestion
+                </h2>
+                <p class="section-desc">Upload a PDF document to parse, chunk, embed, and store into the vector database.</p>
+
+                <form id="upload-form" class="upload-form">
+                    <div class="file-dropzone" id="dropzone">
+                        <input type="file" id="pdf-file-input" accept=".pdf" class="file-input" />
+                        <svg class="dropzone-icon" xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                        <span id="file-name-display" class="file-name-text">Click or drag & drop a PDF file here</span>
+                    </div>
+
+                    <button type="submit" id="upload-btn" class="btn btn-secondary">
+                        <span>Upload & Index Document</span>
+                    </button>
+                </form>
+
+                <div id="upload-status-box" class="status-box hidden">
+                    <div id="upload-status-indicator" class="status-indicator"></div>
+                    <span id="upload-status-text" class="status-text">Ready</span>
+                </div>
+
+                <div id="upload-details" class="metrics-grid hidden">
+                    <div class="metric-card">
+                        <span class="metric-value" id="metric-pages">0</span>
+                        <span class="metric-label">Pages Parsed</span>
+                    </div>
+                    <div class="metric-card">
+                        <span class="metric-value" id="metric-chunks">0</span>
+                        <span class="metric-label">Chunks Stored</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Right Column: Query & Answer Generation -->
+            <section class="card query-card">
+                <h2 class="section-title">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                    Ask a Question
+                </h2>
+                <p class="section-desc">Ask questions in natural language. Answers are strictly grounded in retrieved document context.</p>
+
+                <form id="query-form" class="query-form">
+                    <div class="input-group">
+                        <textarea id="question-input" id="question" rows="3" class="textarea-input" placeholder="e.g. What department does EMP-00037 belong to? or What are the expense reimbursement rules?" required></textarea>
+                    </div>
+
+                    <div class="action-bar">
+                        <div id="query-status-box" class="query-status-text">Ready to search</div>
+                        <button type="submit" id="ask-btn" class="btn btn-primary">
+                            <span id="ask-btn-text">Ask Question</span>
+                            <div id="ask-spinner" class="spinner hidden"></div>
+                        </button>
+                    </div>
+                </form>
+
+                <!-- Output Answer Section -->
+                <div id="answer-section" class="answer-section hidden">
+                    <div class="answer-header">
+                        <h3 class="answer-title">Answer</h3>
+                        <span id="response-status-badge" class="badge badge-success">Grounded</span>
+                    </div>
+
+                    <div id="answer-text" class="answer-box"></div>
+
+                    <!-- Sources Citation Section -->
+                    <div id="sources-container" class="sources-container">
+                        <h4 class="sources-title">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+                            Source Citations
+                        </h4>
+                        <ul id="sources-list" class="sources-list"></ul>
+                    </div>
+                </div>
+
+                <!-- Empty State -->
+                <div id="empty-state" class="empty-state">
+                    <svg class="empty-icon" xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                    <p>Enter a question above and click <strong>Ask Question</strong> to generate a grounded answer with document references.</p>
+                </div>
+            </section>
+        </main>
+
+        <footer class="app-footer">
+            <p>DocuRAG — Built with FastAPI, Gemini API, PyMuPDF, ChromaDB & Vanilla JS</p>
+        </footer>
+    </div>
+
+    <script src="/static/app.js"></script>
+</body>
+</html>
