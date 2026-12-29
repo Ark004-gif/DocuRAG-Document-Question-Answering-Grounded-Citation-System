@@ -49,13 +49,13 @@ Enterprise organizations deal with vast repositories of unstructured documents (
 
 ## ✨ Features
 
-- **Large-Scale Document Ingestion**: Efficiently processes 1,000+ page PDF files with page-number preservation.
-- **Sliding-Window Chunking**: Configurable `chunk_size=800` and `chunk_overlap=120` to preserve context across boundaries.
-- **Entity-Aware Hybrid Retrieval**: Supports exact alphanumeric token filtering (e.g., `EMP-00037`) combined with dense cosine similarity vector search.
-- **Grounded Generation & Refusal**: Custom RAG prompt template preventing hallucinations and refusing out-of-scope queries.
-- **Source Attribution**: Displays exact filename, page number, and similarity score for every generated answer.
-- **Modern Web Interface**: Responsive Web UI with dropzone PDF upload, progress indicators, and interactive search.
-- **Security & Validation Controls**: Path traversal sanitization, file size caps (50MB), input length validation, and zero secret leakage.
+-Large document ingestion: Processes PDFs of 1,000+ pages efficiently, preserving page numbers for accurate citation.
+-Sliding-window chunking: Keeps context intact across chunk boundaries, with configurable chunk_size (800) and chunk_overlap (120).
+-Entity-aware hybrid retrieval: Combines exact matching of alphanumeric identifiers (e.g., EMP-00037) with dense vector search using cosine similarity.
+-Grounded answers: Uses a custom RAG prompt to reduce hallucinations and decline out-of-scope questions.
+-Source attribution: Cites the filename, page number and similarity score with every answer.
+-Responsive web interface: Offers drag-and-drop PDF upload, progress indicators and interactive search.
+-Security and validation: Sanitizes file paths to block traversal attacks, limits uploads to 50 MB, validates input length and is designed to keep secrets from being exposed
 
 ---
 
